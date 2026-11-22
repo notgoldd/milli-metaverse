@@ -28,6 +28,7 @@ async function preloadFonts() {
 
 export default function App() {
   const phase = useGame((s) => s.phase)
+  const touch = useGame((s) => s.touchUI)
   const [worldReady, setWorldReady] = useState(false)
 
   useEffect(() => {
@@ -36,11 +37,19 @@ export default function App() {
     })
     const onReady = () => setTimeout(() => setWorldReady(true), 350)
     window.addEventListener('world-ready', onReady)
-    return () => window.removeEventListener('world-ready', onReady)
+    // 터치스크린 노트북 등: 화면을 손가락으로 처음 만지면 터치 조작 화면을 켠다
+    const onTouch = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' && !useGame.getState().touchUI) useGame.getState().setTouchUI(true)
+    }
+    window.addEventListener('pointerdown', onTouch, { capture: true })
+    return () => {
+      window.removeEventListener('world-ready', onReady)
+      window.removeEventListener('pointerdown', onTouch, { capture: true })
+    }
   }, [])
 
   return (
-    <div className="app">
+    <div className={`app ${touch ? 'touch-ui' : ''}`}>
       {phase !== 'loading' && <GameCanvas />}
       {worldReady && phase === 'title' && <TitleScreen />}
       {phase === 'setup' && <SetupScreen />}

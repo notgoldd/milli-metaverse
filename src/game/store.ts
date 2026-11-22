@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { ClassTheme } from './layout'
+import { IS_TOUCH_DEVICE, touchText } from './device'
 
 export type Phase = 'loading' | 'title' | 'setup' | 'playing'
 export type Favorite = ClassTheme | 'all' | null
@@ -63,6 +64,8 @@ interface GameState {
   muted: boolean
   speech: Speech | null
   hasSave: boolean
+  /** 휴대폰·태블릿 터치 조작 화면 사용 여부 (저장하지 않음) */
+  touchUI: boolean
 
   setPhase: (p: Phase) => void
   setProfile: (p: Partial<Profile>) => void
@@ -83,6 +86,7 @@ interface GameState {
   markAttendance: (classId: string) => boolean
   markVisited: (id: string) => boolean
   say: (id: string, text: string, ms?: number) => void
+  setTouchUI: (v: boolean) => void
   resetProgress: () => void
 }
 
@@ -111,6 +115,7 @@ export const useGame = create<GameState>()(
       muted: false,
       speech: null,
       hasSave: false,
+      touchUI: IS_TOUCH_DEVICE,
 
       setPhase: (phase) => set({ phase }),
       setProfile: (p) => set({ profile: { ...get().profile, ...p }, hasSave: true }),
@@ -137,8 +142,9 @@ export const useGame = create<GameState>()(
         set({ inventory: inv })
         return true
       },
-      toast: (text, kind = 'info', icon) => {
+      toast: (raw, kind = 'info', icon) => {
         const id = toastSeq++
+        const text = touchText(raw, get().touchUI)
         set({ toasts: [...get().toasts.slice(-3), { id, text, kind, icon }] })
         setTimeout(() => get().dismissToast(id), kind === 'stamp' ? 4200 : 3400)
       },
@@ -161,7 +167,8 @@ export const useGame = create<GameState>()(
         set({ visited: { ...get().visited, [id]: true } })
         return true
       },
-      say: (id, text, ms = 4200) => set({ speech: { id, text, until: performance.now() + ms } }),
+      say: (id, text, ms = 4200) => set({ speech: { id, text: touchText(text, get().touchUI), until: performance.now() + ms } }),
+      setTouchUI: (touchUI) => set({ touchUI }),
       resetProgress: () =>
         set({
           money: START_MONEY,

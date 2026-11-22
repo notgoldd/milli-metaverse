@@ -1,6 +1,7 @@
 import { Modal } from './Modals'
 import { CAMPAIGN_FEATURES } from '../../features/registry'
 import { useGame } from '../../game/store'
+import { touchText } from '../../game/device'
 
 const KEYS: [string, string][] = [
   ['W A S D', '이동 (방향키도 OK)'],
@@ -12,6 +13,14 @@ const KEYS: [string, string][] = [
   ['I', '소지품 열기'],
   ['Esc', '창 닫기'],
 ]
+const TOUCH_KEYS: [string, string][] = [
+  ['조이스틱', '왼쪽 아래를 누른 채 밀어서 이동 (끝까지 밀면 달리기)'],
+  ['점프', '점프 · 방방장에서 길게 누르면 더 높이'],
+  ['노란 버튼', '상호작용 · 내리기 (말풍선을 눌러도 OK)'],
+  ['밀기', '빈 화면을 한 손가락으로 밀어 시점 회전'],
+  ['벌리기', '두 손가락을 벌리거나 오므려 확대 / 축소'],
+  ['🎒', '소지품 열기'],
+]
 const PLACES: [string, string][] = [
   ['🏫 밀리초등학교', '중앙현관 → 1층 복도 → 학습만화반 교실 (첫 입장 시 출석 도장 + 용돈 500원)'],
   ['🎰 밀리문방구', '캡슐뽑기 200원 · 종이 뽑기 100원 · 얼린 쿨피스 300원 · 학용품'],
@@ -22,6 +31,7 @@ const PLACES: [string, string][] = [
 ]
 
 export function HelpModal() {
+  const touch = useGame((s) => s.touchUI)
   const reset = () => {
     if (confirm('용돈과 소지품, 출석 기록을 처음 상태로 되돌릴까요?')) {
       useGame.getState().resetProgress()
@@ -35,7 +45,7 @@ export function HelpModal() {
         조작 방법
       </div>
       <div className="help-grid">
-        {KEYS.map(([k, d]) => (
+        {(touch ? TOUCH_KEYS : KEYS).map(([k, d]) => (
           <div key={k} className="help-item">
             <kbd>{k}</kbd>
             {d}
@@ -47,7 +57,7 @@ export function HelpModal() {
         {PLACES.map(([p, d]) => (
           <div key={p}>
             <b style={{ minWidth: 120 }}>{p}</b>
-            <span style={{ color: 'var(--ink-2)' }}>{d}</span>
+            <span style={{ color: 'var(--ink-2)' }}>{touchText(d, touch)}</span>
           </div>
         ))}
       </div>

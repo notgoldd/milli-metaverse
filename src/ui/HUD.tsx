@@ -5,6 +5,7 @@ import { won } from '../game/actions'
 import { BookMark } from './icons'
 import { Minimap } from './Minimap'
 import { InventoryPanel } from './InventoryPanel'
+import { TouchControls } from './TouchControls'
 
 const CLASSES = [
   { id: 'class1', short: '1' },
@@ -20,6 +21,7 @@ export function HUD() {
   const attendance = useGame((s) => s.attendance)
   const muted = useGame((s) => s.muted)
   const invOpen = useGame((s) => s.inventoryOpen)
+  const touch = useGame((s) => s.touchUI)
   const [bump, setBump] = useState(false)
   const prev = useRef(invCount)
   useEffect(() => {
@@ -33,7 +35,7 @@ export function HUD() {
   }, [invCount])
 
   return (
-    <div className="hud">
+    <div className={`hud ${touch ? 'touch' : ''}`}>
       <div className="hud-school">
         <div className="emblem">
           <BookMark size={26} />
@@ -42,7 +44,7 @@ export function HUD() {
           <b>밀리초등학교</b>
           <div className="loc">
             <span className="dot" />
-            {location}
+            <span className="loc-text">{location}</span>
           </div>
         </div>
         <div className="stamps" title="학습만화반 출석 도장">
@@ -93,28 +95,32 @@ export function HUD() {
 
       {invOpen && <InventoryPanel />}
 
-      <div className="keyguide">
-        <span>
-          <kbd>W</kbd>
-          <kbd>A</kbd>
-          <kbd>S</kbd>
-          <kbd>D</kbd> 이동
-        </span>
-        <span className="sep" />
-        <span>
-          <kbd>Shift</kbd> 달리기
-        </span>
-        <span className="sep" />
-        <span>
-          <kbd>Space</kbd> 점프
-        </span>
-        <span className="sep" />
-        <span>
-          <kbd>E</kbd> 상호작용
-        </span>
-        <span className="sep" />
-        <span>🖱 드래그 시점 · 휠 확대</span>
-      </div>
+      {touch ? (
+        <TouchControls />
+      ) : (
+        <div className="keyguide">
+          <span>
+            <kbd>W</kbd>
+            <kbd>A</kbd>
+            <kbd>S</kbd>
+            <kbd>D</kbd> 이동
+          </span>
+          <span className="sep" />
+          <span>
+            <kbd>Shift</kbd> 달리기
+          </span>
+          <span className="sep" />
+          <span>
+            <kbd>Space</kbd> 점프
+          </span>
+          <span className="sep" />
+          <span>
+            <kbd>E</kbd> 상호작용
+          </span>
+          <span className="sep" />
+          <span>🖱 드래그 시점 · 휠 확대</span>
+        </div>
+      )}
       <Minimap />
     </div>
   )

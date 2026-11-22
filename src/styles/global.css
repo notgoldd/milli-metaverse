@@ -1601,6 +1601,8 @@ textarea {
   border: 2px solid var(--line);
 }
 .help-item kbd {
+  flex: none;
+  white-space: nowrap;
   font-family: var(--font-display);
   background: var(--milli);
   border-radius: 8px;
@@ -1784,5 +1786,371 @@ textarea {
   }
   .title-sticker {
     display: none;
+  }
+}
+
+/* ───────── 휴대폰 · 태블릿: 터치 조작 ───────── */
+.app.touch-ui {
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.app.touch-ui button {
+  touch-action: manipulation;
+}
+.hud.touch .minimap {
+  top: 84px;
+  bottom: auto;
+}
+.prompt-bubble.tap {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.prompt-bubble.tap kbd {
+  font-size: 13px;
+}
+
+/* 왼쪽 아래: 누른 자리에 생기는 조이스틱 */
+.tc-joyzone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(50vw, 330px);
+  height: min(48vh, 330px);
+  touch-action: none;
+}
+.tc-joy {
+  position: absolute;
+  left: calc(84px + env(safe-area-inset-left, 0px));
+  top: calc(100% - 92px - env(safe-area-inset-bottom, 0px));
+  width: 124px;
+  height: 124px;
+  margin: -62px 0 0 -62px;
+  border-radius: 50%;
+  background: rgba(255, 251, 240, 0.3);
+  border: 3px solid rgba(255, 251, 240, 0.85);
+  box-shadow: 0 6px 18px rgba(60, 40, 10, 0.18);
+  display: grid;
+  place-items: center;
+  opacity: 0.8;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.tc-joy.active {
+  opacity: 1;
+  background: rgba(255, 251, 240, 0.42);
+}
+.tc-knob {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 3px solid var(--milli);
+  box-shadow: inset 0 -4px 0 rgba(43, 33, 24, 0.1), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.tc-joy.run .tc-knob {
+  background: var(--milli);
+  border-color: var(--milli-deep);
+}
+.tc-run {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 13px;
+  background: var(--milli);
+  padding: 2px 10px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+.tc-joy.run .tc-run {
+  opacity: 1;
+}
+
+/* 오른쪽 아래: 행동 · 점프 버튼 */
+.hud > .tc-buttons {
+  position: absolute;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+.tc-buttons > button {
+  pointer-events: auto;
+  touch-action: none;
+  border: none;
+  color: var(--ink);
+  font-family: var(--font-display);
+  -webkit-touch-callout: none;
+  transition: transform 0.08s;
+}
+.tc-jump {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255, 251, 240, 0.94);
+  box-shadow: inset 0 -5px 0 rgba(43, 33, 24, 0.12), var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.tc-jump svg {
+  width: 30px;
+  height: 30px;
+}
+.tc-jump small {
+  font-size: 13px;
+  margin-top: -1px;
+}
+.tc-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(66vw, 320px);
+  min-height: 58px;
+  padding: 8px 18px 8px 9px;
+  border-radius: 999px;
+  background: var(--milli);
+  box-shadow: inset 0 -5px 0 var(--milli-deep), var(--shadow);
+  font-size: 17px;
+  animation: promptIn 0.25s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.tc-action-ic {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+.tc-action-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tc-buttons > button.down {
+  transform: translateY(3px) scale(0.96);
+}
+
+/* ───────── 좁은 화면 (휴대폰 세로 · 가로) ───────── */
+@media (max-width: 640px), (max-height: 500px) {
+  .hud-school {
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 9px;
+    row-gap: 5px;
+    padding: 7px 12px 7px 7px;
+    border-radius: 16px;
+  }
+  .emblem {
+    grid-row: span 2;
+    align-self: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+  .emblem svg {
+    width: 21px;
+    height: 21px;
+  }
+  .hud-school b {
+    font-size: 15px;
+  }
+  .hud-school .loc {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .loc-text {
+    max-width: 104px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stamps {
+    grid-column: 2;
+    margin: 0;
+    padding: 0;
+    border: none;
+    gap: 4px;
+  }
+  .stamp {
+    width: 21px;
+    height: 21px;
+    font-size: 8.5px;
+  }
+  .hud-right {
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: 140px;
+  }
+  .money {
+    font-size: 16px;
+    gap: 6px;
+    padding: 5px 13px 5px 5px;
+  }
+  .coin-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 9px;
+  }
+  .money small {
+    display: none;
+  }
+  .money-fx {
+    font-size: 16px;
+  }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    font-size: 18px;
+  }
+  .badge {
+    min-width: 18px;
+    height: 18px;
+    font-size: 10.5px;
+    right: -4px;
+    top: -4px;
+    padding: 0 4px;
+  }
+  .minimap {
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: 124px;
+    height: 124px;
+    border-radius: 18px;
+    border-width: 3px;
+  }
+  .hud.touch .minimap {
+    top: calc(98px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+  }
+  .minimap .map-label {
+    left: 6px;
+    top: 5px;
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+  .inventory {
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    width: auto;
+    top: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    height: min(64vh, 470px);
+    z-index: 26;
+  }
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal {
+    max-height: calc(100dvh - 20px);
+    border-radius: 22px;
+  }
+  .modal-head {
+    padding: 18px 18px 4px;
+  }
+  .modal-head h3 {
+    font-size: 22px;
+  }
+  .modal-body {
+    padding: 10px 18px 20px;
+  }
+  .help-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 휴대폰 세로: 알림은 조작 버튼 바로 위에 */
+@media (max-width: 640px) {
+  .toasts {
+    top: auto;
+    bottom: calc(190px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 24px);
+  }
+  .toast {
+    font-size: 13.5px;
+    padding: 8px 14px 8px 10px;
+  }
+  .tc-action {
+    font-size: 15.5px;
+  }
+  /* 시작 화면 */
+  .title-screen {
+    align-items: flex-end;
+    padding: 0 22px calc(64px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(0deg, rgba(255, 249, 232, 0.97) 0%, rgba(255, 246, 222, 0.92) 52%, rgba(255, 240, 200, 0.25) 80%, rgba(0, 0, 0, 0) 100%);
+  }
+  .brand-row {
+    font-size: 15px;
+  }
+  .eyebrow {
+    margin: 18px 0 8px;
+    font-size: 15px;
+  }
+  .title-card h1 {
+    font-size: clamp(34px, 10.5vw, 46px);
+  }
+  .title-card .sub {
+    font-size: 16px;
+    margin: 12px 0 22px;
+  }
+  .book-chips {
+    margin-top: 20px;
+  }
+  .title-notice {
+    left: 22px;
+    right: 22px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    font-size: 11px;
+  }
+  /* 명찰 만들기 */
+  .setup-backdrop {
+    padding: 10px;
+  }
+  .setup-card {
+    max-height: calc(100dvh - 20px);
+    border-radius: 24px;
+  }
+  .setup-left {
+    min-height: 250px;
+    border-radius: 24px 24px 0 0;
+  }
+  .setup-right {
+    padding: 22px 18px 20px;
+  }
+  .setup-right h2 {
+    font-size: 25px;
+  }
+  .char-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* 휴대폰 가로: 알림은 화면 위 가운데 */
+@media (max-height: 500px) and (min-width: 641px) {
+  .toasts {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    width: min(420px, calc(100vw - 360px));
+  }
+}
+@media (max-height: 500px) {
+  .hud.touch .minimap {
+    width: 96px;
+    height: 96px;
   }
 }

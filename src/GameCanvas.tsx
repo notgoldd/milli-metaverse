@@ -9,9 +9,14 @@ import { CameraRig } from './player/CameraRig'
 import { NPCs } from './npc/NPCs'
 import { useGame } from './game/store'
 import { player } from './game/playerState'
+import { IS_TOUCH_DEVICE } from './game/device'
+import { pressVirtual, releaseVirtual } from './game/input'
+
+/** 휴대폰·태블릿은 화면 해상도를 조금 낮춰 부드럽게 */
+const MAX_DPR = IS_TOUCH_DEVICE ? 1.35 : 1.6
 
 export function GameCanvas() {
-  const [dpr, setDpr] = useState(Math.min(window.devicePixelRatio || 1, 1.6))
+  const [dpr, setDpr] = useState(Math.min(window.devicePixelRatio || 1, MAX_DPR))
   return (
     <Canvas
       className="game-canvas"
@@ -41,7 +46,7 @@ export function GameCanvas() {
         }
       }}
     >
-      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(Math.min(window.devicePixelRatio || 1, 1.6))} />
+      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(Math.min(window.devicePixelRatio || 1, MAX_DPR))} />
       <Suspense fallback={null}>
         <Atmosphere />
         <World />
@@ -66,9 +71,10 @@ function ReadySignal() {
   return null
 }
 
-/** 상호작용 대상 위에 뜨는 [E] 말풍선 */
+/** 상호작용 대상 위에 뜨는 [E] 말풍선 (터치 화면에서는 말풍선을 눌러도 실행) */
 function InteractionPrompt() {
   const prompt = useGame((s) => (s.phase === 'playing' ? s.prompt : null))
+  const touch = useGame((s) => s.touchUI)
   const ref = useRef<THREE.Group>(null)
   const tmp = useRef(new THREE.Vector3())
   useFrame(() => {
@@ -86,8 +92,21 @@ function InteractionPrompt() {
     <group ref={ref}>
       {prompt && (
         <Html center zIndexRange={[30, 20]} style={{ pointerEvents: 'none' }}>
-          <div className="prompt-bubble" key={prompt.id + prompt.label}>
-            {renderLabel(prompt.label)}
+          <div
+            className={`prompt-bubble ${touch ? 'tap' : ''}`}
+            key={prompt.id + prompt.label}
+            onPointerDown={
+              touch
+                ? (e) => {
+                    // 말풍선은 누르면 바로 사라질 수 있으니 '한 번 누름'으로 처리
+                    e.preventDefault()
+                    pressVirtual('KeyE')
+                    releaseVirtual('KeyE')
+                  }
+                : undefined
+            }
+          >
+            {renderLabel(prompt.label, touch)}
           </div>
         </Html>
       )}
@@ -95,12 +114,12 @@ function InteractionPrompt() {
   )
 }
 
-function renderLabel(label: string) {
+function renderLabel(label: string, touch: boolean) {
   const m = label.match(/^\[(\w+)\]\s*(.*)$/)
   if (!m) return label
   return (
     <>
-      <kbd>{m[1]}</kbd>
+      <kbd>{touch ? '터치' : m[1]}</kbd>
       <span>{m[2]}</span>
     </>
   )

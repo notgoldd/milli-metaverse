@@ -7,7 +7,7 @@ import { getCharacter } from './characters'
 import { PLAYER_HEIGHT, PLAYER_RADIUS, STEP_HEIGHT, ceilingAt, groundAt, resolveHorizontal } from '../engine/physics'
 import { cam, detach, player, teleport } from '../game/playerState'
 import { findNearest, type Interactable } from '../game/interactions'
-import { isDown, onPress } from '../game/input'
+import { RUN_STICK, isDown, onPress, virtual } from '../game/input'
 import { useGame } from '../game/store'
 import { sfx } from '../game/sfx'
 import { SPAWN, zoneAt } from '../game/layout'
@@ -91,14 +91,23 @@ export function Player() {
     const dt = Math.min(dtRaw, 1 / 30)
     const blocked = !!g.modal || !!g.itemGet
     let ix = 0,
-      iz = 0
+      iz = 0,
+      speedScale = 1
+    let run = isDown('ShiftLeft', 'ShiftRight')
     if (!blocked) {
       if (isDown('KeyW', 'ArrowUp')) iz += 1
       if (isDown('KeyS', 'ArrowDown')) iz -= 1
       if (isDown('KeyA', 'ArrowLeft')) ix -= 1
       if (isDown('KeyD', 'ArrowRight')) ix += 1
+      // 터치 조이스틱: 살짝 밀면 천천히, 끝까지 밀면 달리기
+      const vm = Math.min(1, Math.hypot(virtual.x, virtual.y))
+      if (!ix && !iz && vm > 0.12) {
+        ix = virtual.x
+        iz = virtual.y
+        if (vm >= RUN_STICK) run = true
+        else speedScale = 0.45 + 0.55 * (vm / RUN_STICK)
+      }
     }
-    const run = isDown('ShiftLeft', 'ShiftRight')
     const m = motion.current
 
     if (player.mode === 'attached') {
@@ -151,7 +160,7 @@ export function Player() {
       }
       r.quaternion.setFromAxisAngle(tmp.up, player.yaw)
     } else {
-      stepFree(dt, ix, iz, run)
+      stepFree(dt, ix, iz, run, speedScale)
       m.pose = 'stand'
       m.speed = Math.hypot(player.vel.x, player.vel.z)
       m.running = run && m.speed > WALK + 0.5
@@ -202,7 +211,7 @@ export function Player() {
     }
   })
 
-  function stepFree(dt: number, ix: number, iz: number, run: boolean) {
+  function stepFree(dt: number, ix: number, iz: number, run: boolean, speedScale = 1) {
     const p = player.pos
     const v = player.vel
     const fx = -Math.sin(cam.yaw),
@@ -212,7 +221,7 @@ export function Player() {
     const mx = fx * iz + rx * ix
     const mz = fz * iz + rz * ix
     const len = Math.hypot(mx, mz)
-    const speed = run ? RUN : WALK
+    const speed = (run ? RUN : WALK) * speedScale
     const tx = len > 0 ? (mx / len) * speed : 0
     const tz = len > 0 ? (mz / len) * speed : 0
     const accel = player.grounded ? 16 : 5

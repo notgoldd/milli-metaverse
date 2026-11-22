@@ -26,7 +26,11 @@ if (typeof window !== 'undefined') {
   window.addEventListener('keyup', (e) => {
     down.delete(e.code)
   })
-  window.addEventListener('blur', () => down.clear())
+  window.addEventListener('blur', () => {
+    down.clear()
+    virtual.x = 0
+    virtual.y = 0
+  })
 }
 
 export function isDown(...codes: string[]) {
@@ -45,5 +49,18 @@ export function clearKeys() {
   down.clear()
 }
 
-/** 모바일/터치용 가상 입력 (추후 확장) */
-export const virtual = { x: 0, y: 0, run: false }
+/** 터치 조이스틱 입력: x 오른쪽 +, y 앞쪽 + (각각 -1 ~ 1) */
+export const virtual = { x: 0, y: 0 }
+/** 조이스틱을 이만큼(0~1) 이상 밀면 달리기 */
+export const RUN_STICK = 0.92
+
+/** 터치 버튼으로 키를 누른 것처럼 처리 (점프=Space, 행동=KeyE) */
+export function pressVirtual(code: string) {
+  if (down.has(code)) return
+  down.add(code)
+  pressHandlers.forEach((h) => h(code))
+}
+
+export function releaseVirtual(code: string) {
+  down.delete(code)
+}

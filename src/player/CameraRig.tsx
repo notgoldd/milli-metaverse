@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { cam, player } from '../game/playerState'
@@ -8,7 +8,7 @@ import { useGame } from '../game/store'
 const MIN_DIST = 3.2
 const MAX_DIST = 18
 
-/** 3인칭 추적 카메라 (마우스 드래그 회전 · 휠 줌 · 벽 충돌) + 타이틀 시네마틱 */
+/** 3인칭 추적 카메라 (마우스·손가락 드래그 회전 · 휠·두 손가락 줌 · 벽 충돌) + 타이틀 시네마틱 */
 export function CameraRig() {
   const { camera, gl } = useThree()
   const st = useMemo(
@@ -25,35 +25,54 @@ export function CameraRig() {
     }),
     [],
   )
-  const drag = useRef({ on: false, x: 0, y: 0, id: -1 })
-
   useEffect(() => {
     const el = gl.domElement
+    // 손가락(포인터)별 마지막 위치: 1개 = 시점 회전, 2개 = 벌리고 오므려 확대·축소
+    const pts = new Map<number, { x: number; y: number }>()
+    let pinch = 0
+    const spread = () => {
+      const [a, b] = [...pts.values()]
+      return Math.hypot(a.x - b.x, a.y - b.y)
+    }
     const down = (e: PointerEvent) => {
       if (useGame.getState().phase !== 'playing' || useGame.getState().modal) return
-      drag.current = { on: true, x: e.clientX, y: e.clientY, id: e.pointerId }
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      try {
+        el.setPointerCapture(e.pointerId)
+      } catch {
+        /* noop */
+      }
       cam.dragging = true
-      el.setPointerCapture(e.pointerId)
+      pinch = pts.size === 2 ? spread() : 0
       el.style.cursor = 'grabbing'
     }
     const move = (e: PointerEvent) => {
-      if (!drag.current.on) return
-      const dx = e.clientX - drag.current.x
-      const dy = e.clientY - drag.current.y
-      drag.current.x = e.clientX
-      drag.current.y = e.clientY
-      cam.yaw -= dx * 0.0052
-      cam.pitch = THREE.MathUtils.clamp(cam.pitch + dy * 0.0042, 0.02, 1.38)
+      const p = pts.get(e.pointerId)
+      if (!p) return
+      const dx = e.clientX - p.x
+      const dy = e.clientY - p.y
+      p.x = e.clientX
+      p.y = e.clientY
+      if (pts.size === 1) {
+        const k = e.pointerType === 'touch' ? 1.25 : 1
+        cam.yaw -= dx * 0.0052 * k
+        cam.pitch = THREE.MathUtils.clamp(cam.pitch + dy * 0.0042 * k, 0.02, 1.38)
+      } else if (pts.size === 2) {
+        const d = spread()
+        if (pinch > 0 && d > 0) cam.targetDist = THREE.MathUtils.clamp(cam.targetDist * (pinch / d), MIN_DIST, MAX_DIST)
+        pinch = d
+      }
     }
     const up = (e: PointerEvent) => {
-      if (drag.current.on && drag.current.id === e.pointerId) {
-        drag.current.on = false
+      if (!pts.delete(e.pointerId)) return
+      try {
+        el.releasePointerCapture(e.pointerId)
+      } catch {
+        /* noop */
+      }
+      pinch = pts.size === 2 ? spread() : 0
+      if (pts.size === 0) {
         cam.dragging = false
-        try {
-          el.releasePointerCapture(e.pointerId)
-        } catch {
-          /* noop */
-        }
         el.style.cursor = 'grab'
       }
     }
