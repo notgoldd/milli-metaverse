@@ -17,7 +17,7 @@
 이 컴퓨터에는 Node.js가 시스템에 설치되어 있지 않아서, 프로젝트 폴더 안 `.tools/node`에 넣어 두었습니다.
 
 ```bash
-cd "/Users/notgold/Desktop/밀리의 서재/milli-metaverse"
+cd milli-metaverse   # 이 프로젝트 폴더로 이동
 export PATH="$PWD/.tools/node/bin:$PATH"
 npm run dev
 ```
